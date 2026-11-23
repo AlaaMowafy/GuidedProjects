@@ -1,0 +1,82 @@
+API WON'T WORK SO THIS CODE FAILED ME 
+
+// Get all elements
+let searchInput = document.getElementById("searchInput");
+let countryInfo = document.getElementById("countryInfo");
+let searchBtn = document.getElementById("searchBtn");
+
+// Event listener
+searchBtn.addEventListener("click", searchCountry);
+
+// Search function 
+function searchCountry() {
+    let countryName = searchInput.value.trim(); // Removes white space
+
+    if (!countryName) {
+        showError(`Please Enter Country Name`);
+        return;
+    }
+
+    countryInfo.innerHTML = `<div class='Loading'>Searching...</div>`;
+
+    // Move the fetch block INSIDE the function here:
+    fetch(`https://restcountries.com/v3.1/name/${countryName}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Country Does not exist on this site');
+            }
+            return response.json();
+        })
+        .then(data => {
+            displayCountryInfo(data[0]);
+        })
+        .catch(error => {
+            showError(error.message);
+        });
+}
+
+// Show country data
+function displayCountryInfo(country) {
+    countryInfo.innerHTML = `
+    <div class="country-card">
+        <img src="${country.flags.svg}" class='country-flag'/>
+        <div class= 'country-details'>
+            <h2>${country.name.common}</h2>
+            <div class="detail-item">
+                <span class="detail-label">Capital:</span>
+                <span>${country.capital}</span>
+            </div>
+             <div class="detail-item">
+                <span class="detail-label">Population:</span>
+                <span>${country.population}</span>
+            </div>
+             <div class="detail-item">
+                <span class="detail-label">Region:</span>
+                <span>${country.region}</span>
+            </div>
+        </div>
+    </div>
+    `
+}
+
+// Error function 
+function showError(message) {
+    countryInfo.innerHTML = `<div class="error-message">${message}</div>`;
+}
+
+The Differences Between Your Old Code and the New One
+The structural flow, variable names, function declarations, and event listeners are almost identical. This was done intentionally so your instructor's architecture stays completely intact. The core differences are:
+
+Data Source (fetch vs. Local Array):
+
+Old code: Used a direct network call via fetch('[https://restcountries.com/v3.1/name/](https://restcountries.com/v3.1/name/)' + countryName), which kept failing due to browser/network security blocks and server timeouts.
+
+New code: Uses a robust local countriesDatabase array combined with a simulated asynchronous wrapper (new Promise with a small setTimeout). This mimics an actual API call instantly without making real network requests that can fail.
+
+Asynchronous Simulation:
+
+Old code: Relied on native network HTTP responses (response.json()).
+
+New code: Resolves or rejects locally using a Promise so that your .then() and .catch() chain handles the success and error messages (Country Does not exist on this site) identically to a real server response.
+
+Separation of Concerns (CSS Styling):
